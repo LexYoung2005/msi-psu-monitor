@@ -1,0 +1,25 @@
+window { background: #e6e6e8; color: #17191e; font-family: "Noto Sans CJK SC", "Ubuntu", sans-serif; }
+.header { background: #fafafa; border-bottom: 1px solid #d7d7dc; padding: 14px 24px; }
+.brand { color: #f12348; font-size: 21px; font-weight: 700; }
+.subtle { color: #7a8290; font-size: 12px; }
+.sidebar { background: #f6f6f8; border-right: 1px solid #d7d7dc; padding: 22px 16px; }
+.side-title { color: #9a9eaa; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+.nav { background: transparent; border: 0; box-shadow: none; padding: 13px 16px; border-radius: 7px; color: #687184; font-weight: 500; }
+.nav:checked { background: #f12348; color: white; }
+.page-title { font-size: 22px; font-weight: 700; }
+.card { background: #d6d8de; border-radius: 6px; padding: 20px; }
+.card-title { font-size: 14px; font-weight: 500; }
+.value { color: #596577; font-size: 35px; font-weight: 400; }
+.value-small { color: #596577; font-size: 25px; font-weight: 400; }
+.metric-unit { color: #737e90; font-size: 14px; }
+.micro { color: #747e8d; font-size: 11px; }
+.status { color: #15964c; background: #d4e9dc; padding: 7px 12px; border-radius: 14px; font-size: 12px; }
+.offline { color: #ab3845; background: #f3dce0; }
+.pin-value { color: #536174; font-size: 13px; }
+.connector-title { font-size: 16px; color: #596577; font-weight: 600; }
+.connector-power { font-size: 28px; color: #f12348; font-weight: 600; }
+.normal { background: #b7d4c2; color: #327847; border-radius: 4px; padding: 10px; }
+.accent-button { background: #f12348; color: white; border: 0; box-shadow: none; padding: 9px 16px; border-radius: 5px; }
+.quiet-button { background: transparent; border: 1px solid #a9aeb9; box-shadow: none; color: #596577; padding: 8px 13px; border-radius: 5px; }
+.settings-row { border-bottom: 1px solid #c3c6ce; padding: 18px 0; }
+.error-banner { background: #f3dce0; color: #973544; padding: 12px; border-radius: 5px; }

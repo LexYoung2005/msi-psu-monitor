@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.log
+*.sqlite3*
+*.pcap*
+*.zip
+captures/
+references/
+live_*.json
+*_verification.json
+monitor-preview.png
+.DS_Store
+.aws/
+.codex/
+.agents/
