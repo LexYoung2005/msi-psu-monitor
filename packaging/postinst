@@ -1,0 +1,17 @@
+#!/bin/sh
+set -e
+if command -v udevadm >/dev/null 2>&1 && [ -d /run/udev ]; then
+    udevadm control --reload-rules || true
+    for hid in /sys/class/hidraw/hidraw*; do
+        if [ -r "$hid/device/uevent" ] && grep -qx 'HID_ID=0003:00000DB0:0000AA6F' "$hid/device/uevent"; then
+            udevadm trigger --action=change "$hid" || true
+        fi
+    done
+fi
+if command -v update-desktop-database >/dev/null 2>&1; then
+    update-desktop-database -q /usr/share/applications || true
+fi
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+    gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
+fi
+exit 0

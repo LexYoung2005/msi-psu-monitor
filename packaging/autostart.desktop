@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=MSI PSU Monitor
+Name[zh_CN]=MSI 电源监控
+Exec=/usr/bin/msi-psu-monitor --background
+Icon=msi-psu-monitor
+Terminal=false
+X-GNOME-Autostart-enabled=true
+X-GNOME-Autostart-Delay=5

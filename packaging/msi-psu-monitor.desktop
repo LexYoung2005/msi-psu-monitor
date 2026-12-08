@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MSI PSU Monitor
+Name[zh_CN]=MSI 电源监控
+Comment=Live power, dual GPU connectors, temperature and fan monitoring
+Comment[zh_CN]=电源功率、双 GPU 供电接口、温度与风扇实时监控
+Exec=/usr/bin/msi-psu-monitor
+Icon=msi-psu-monitor
+Terminal=false
+Categories=System;Monitor;
+StartupNotify=true
+StartupWMClass=io.local.MsiPsuMonitor

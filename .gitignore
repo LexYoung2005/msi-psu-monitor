@@ -14,3 +14,7 @@ monitor-preview.png
 .aws/
 .codex/
 .agents/
+dist/
+build/
+*.deb
+*.tar.gz

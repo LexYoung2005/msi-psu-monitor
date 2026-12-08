@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from monitor_core import Store, TZ
+from monitor_core import autostart_enabled, set_autostart
 from read_msi_psu import exchange, connector_power_estimates
 
 
@@ -71,6 +72,35 @@ class ProtocolSafetyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 exchange(-1, b'\x50\x41' + bytes(62), 1, verbose=False)
             write.assert_not_called()
+
+
+class AutostartTests(unittest.TestCase):
+    def test_disable_overrides_package_autostart_without_changing_system_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            user = Path(folder) / 'user/monitor.desktop'
+            system = Path(folder) / 'system/monitor.desktop'
+            system.parent.mkdir()
+            system.write_text('[Desktop Entry]\nType=Application\nName=Monitor\n')
+            with patch('monitor_core.AUTOSTART', user), patch('monitor_core.SYSTEM_AUTOSTART', system):
+                self.assertTrue(autostart_enabled())
+                original = system.read_text()
+                set_autostart(False)
+                self.assertFalse(autostart_enabled())
+                self.assertIn('Hidden=true', user.read_text())
+                self.assertEqual(system.read_text(), original)
+                set_autostart(True)
+                self.assertTrue(autostart_enabled())
+                self.assertIn('--background', user.read_text())
+
+    def test_source_install_can_disable_autostart_by_removing_its_entry(self):
+        with tempfile.TemporaryDirectory() as folder:
+            user, system = Path(folder) / 'user.desktop', Path(folder) / 'missing-system.desktop'
+            with patch('monitor_core.AUTOSTART', user), patch('monitor_core.SYSTEM_AUTOSTART', system):
+                set_autostart(True)
+                self.assertTrue(autostart_enabled())
+                set_autostart(False)
+                self.assertFalse(autostart_enabled())
+                self.assertFalse(user.exists())
 
 
 if __name__ == '__main__':

@@ -18,6 +18,7 @@ CONFIG_DIR = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 
 DATA_DIR = Path(os.environ.get('XDG_DATA_HOME', Path.home() / '.local/share')) / 'msi-psu-monitor'
 CACHE_DIR = Path(os.environ.get('XDG_CACHE_HOME', Path.home() / '.cache')) / 'msi-psu-monitor'
 AUTOSTART = Path(os.environ.get('XDG_CONFIG_HOME', Path.home() / '.config')) / 'autostart/msi-psu-monitor.desktop'
+SYSTEM_AUTOSTART = Path('/etc/xdg/autostart/msi-psu-monitor.desktop')
 
 
 def atomic_json(path, value):
@@ -53,16 +54,29 @@ def desktop_entry(background=False):
             'X-GNOME-Autostart-enabled=true\nX-GNOME-Autostart-Delay=5\n')
 
 
+def autostart_enabled():
+    if AUTOSTART.exists():
+        content = AUTOSTART.read_text()
+        return 'Hidden=true' not in content and 'X-GNOME-Autostart-enabled=false' not in content
+    return SYSTEM_AUTOSTART.exists()
+
+
 def set_autostart(enabled):
     if enabled:
         AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
         AUTOSTART.write_text(desktop_entry(True))
+    elif SYSTEM_AUTOSTART.exists():
+        AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
+        AUTOSTART.write_text('[Desktop Entry]\nType=Application\nName=MSI PSU Monitor\nHidden=true\n')
     else:
         AUTOSTART.unlink(missing_ok=True)
 
 
 def persistent_access_installed():
     try:
+        system_rule = Path('/usr/lib/udev/rules.d/70-msi-psu-monitor.rules')
+        if system_rule.exists() and 'TAG+="uaccess"' in system_rule.read_text():
+            return True
         rule = Path('/etc/udev/rules.d/70-msi-ai1300ts-monitor.rules').read_text()
         return all(token in rule for token in ('"0db0"', '"aa6f"', f'OWNER="{os.getuid()}"', 'MODE="0600"'))
     except OSError:

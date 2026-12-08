@@ -20,7 +20,7 @@ import cairo
 
 from monitor_core import (APP_ID, APP_DIR, CACHE_DIR, CONFIG_DIR, DATA_DIR, AUTOSTART,
                           TZ, Store, Sampler, atomic_json, load_settings, set_autostart,
-                          persistent_access_installed)
+                          persistent_access_installed, autostart_enabled)
 
 
 def label(text='', css=None, align=0):
@@ -74,7 +74,7 @@ class Indicator:
             self.menu.append(item)
         self.menu.append(Gtk.SeparatorMenuItem())
         self.start = Gtk.CheckMenuItem(label='开机自启（登录后）')
-        self.start.set_active(AUTOSTART.exists())
+        self.start.set_active(autostart_enabled())
         self.start.connect('toggled', lambda item: app.change_autostart(item.get_active()))
         self.menu.append(self.start)
         quit_item = Gtk.MenuItem(label='退出监控')
@@ -193,7 +193,6 @@ class Monitor(Gtk.Application):
         super().__init__(application_id=APP_ID, flags=Gio.ApplicationFlags.HANDLES_COMMAND_LINE)
         self.add_main_option('background', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, 'Start hidden with panel indicator', None)
         self.add_main_option('quit', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE, 'Quit the running monitor', None)
-        self.add_main_option('screenshot', 0, GLib.OptionFlags.NONE, GLib.OptionArg.STRING, 'Save dashboard screenshot', 'PATH')
         self.window = None
         self.latest = None
         self.points = collections.deque(maxlen=600)
@@ -219,9 +218,6 @@ class Monitor(Gtk.Application):
             self.stop()
         elif not options.get('background'):
             self.show_window()
-        if options.get('screenshot'):
-            path = options['screenshot']
-            GLib.timeout_add(1800, self.screenshot, str(path))
         return 0
 
     def do_activate(self):
@@ -374,7 +370,7 @@ class Monitor(Gtk.Application):
         card = box(css='card')
         row = box(False, css='settings-row')
         row.pack_start(label('开机自启（登录桌面后在后台运行）'), True, True, 0)
-        self.autostart_switch = Gtk.Switch(active=AUTOSTART.exists())
+        self.autostart_switch = Gtk.Switch(active=autostart_enabled())
         self.autostart_switch.connect('notify::active', lambda item, _: self.change_autostart(item.get_active()))
         row.pack_end(self.autostart_switch, False, False, 0); card.pack_start(row, False, False, 0)
         row = box(False, css='settings-row'); row.pack_start(label('刷新间隔'), True, True, 0)
@@ -391,7 +387,7 @@ class Monitor(Gtk.Application):
         card.pack_start(button('安装 / 修复设备访问权限', self.fix_access, 'accent-button'), False, False, 0)
         card.pack_start(button('打开数据文件夹', lambda: Gio.AppInfo.launch_default_for_uri(DATA_DIR.as_uri(), None)), False, False, 10)
         page.pack_start(card, False, False, 0)
-        page.pack_start(label('MSI PSU Monitor 1.1\n适配 MPG Ai1300TS PCIE5 · Linux\n独立监控应用 · 不修改风扇模式或电源设置', 'subtle'), False, False, 12)
+        page.pack_start(label('MSI PSU Monitor 1.1.0\n适配 MPG Ai1300TS PCIE5 · Linux\n独立监控应用 · 不修改风扇模式或电源设置', 'subtle'), False, False, 12)
         return page
 
     def change_interval(self, interval):
@@ -487,15 +483,6 @@ class Monitor(Gtk.Application):
         if self.window and persistent_access_installed():
             self.access_message.set_text('设备权限规则已安装，重启后继续生效。')
         return True
-
-    def screenshot(self, path):
-        self.show_window()
-        win = self.window.get_window()
-        if win:
-            allocation = self.window.get_allocation()
-            pixbuf = Gdk.pixbuf_get_from_window(win, 0, 0, allocation.width, allocation.height)
-            pixbuf.savev(path, 'png', [], [])
-        return False
 
     def stop(self):
         if self.stopping:

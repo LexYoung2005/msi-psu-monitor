@@ -23,6 +23,27 @@ Ai1600TS and other MSI PSU models are **not claimed as supported**.
 
 ## Install
 
+### Debian package (recommended on Ubuntu)
+
+Download `msi-psu-monitor_1.1.0_all.deb` and `SHA256SUMS` from
+[GitHub Releases](https://github.com/LexYoung2005/msi-psu-monitor/releases/latest).
+The package includes the application launcher, login autostart and a device-specific
+udev rule granting the active local desktop session access. No separate permission installer is required.
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+sudo apt install ./msi-psu-monitor_1.1.0_all.deb
+msi-psu-monitor
+```
+
+The Python package is architecture-independent (`all`); the supported desktop remains Ubuntu/GNOME.
+To remove the package, use `sudo apt remove msi-psu-monitor`; per-user history is retained.
+Existing source installs: disable their autostart and quit first. Rename the old per-user
+`~/.local/share/applications/io.local.MsiPsuMonitor.desktop` entry and, if present,
+`~/.config/autostart/msi-psu-monitor.desktop` so they do not override the system package's entries.
+
+### Install from source
+
 On Ubuntu/Debian, install the native dependencies:
 
 ```bash
@@ -100,6 +121,16 @@ python3 -m unittest discover -v
 Tests run without a USB device or display. They cover energy integration, midnight boundaries, clock changes,
 disconnects, connector isolation and rejection of control commands. Capture validation additionally used 201 E0
 request/reply pairs from the upstream issue; the original archives are not redistributed here.
+
+## Build a release
+
+```bash
+python3 scripts/build_deb.py
+```
+
+Requires `dpkg-deb`, provided by `dpkg` on Ubuntu/Debian. This creates the `.deb`,
+a clean source archive and `SHA256SUMS` in `dist/`, without installing anything or requiring root.
+Set `SOURCE_DATE_EPOCH` to a fixed Unix timestamp for reproducible release artifacts.
 
 ## Credits and license
 

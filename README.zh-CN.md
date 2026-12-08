@@ -16,6 +16,27 @@
 
 ## 安装
 
+### .deb 安装（推荐）
+
+从 [Releases](https://github.com/LexYoung2005/msi-psu-monitor/releases/latest) 下载
+`msi-psu-monitor_1.1.0_all.deb` 和 `SHA256SUMS`：
+
+```bash
+sha256sum --ignore-missing -c SHA256SUMS
+sudo apt install ./msi-psu-monitor_1.1.0_all.deb
+msi-psu-monitor
+```
+
+安装包已包含应用入口、登录后后台自启和这台电源专用的 udev 访问规则，无需另外运行权限安装器。
+包的架构为 `all`，程序使用 Python；桌面环境仍以 Ubuntu/GNOME 为已验证目标。
+卸载使用 `sudo apt remove msi-psu-monitor`，用户历史数据会保留。
+
+已有源码版用户：先关闭旧版自启并退出，再将用户目录中的旧应用入口
+`~/.local/share/applications/io.local.MsiPsuMonitor.desktop` 和旧自启项
+`~/.config/autostart/msi-psu-monitor.desktop` 改名备份，避免覆盖系统安装包的入口。
+
+### 从源码安装
+
 ```bash
 sudo apt install python3 python3-gi python3-gi-cairo python3-cairo \
   gir1.2-gtk-3.0 libayatana-appindicator3-1 desktop-file-utils gnome-terminal
@@ -52,6 +73,14 @@ python3 -m unittest discover -v
 
 独立读取脚本只需要 Python 标准库。协议含 `FA 51` 身份握手，再查询 `51 E0` / `51 30` / `51 40`。
 完整说明见 [README](README.md) 和 [协议记录](docs/PROTOCOL.md)。
+
+构建 `.deb`、源码压缩包和校验值：
+
+```bash
+python3 scripts/build_deb.py
+```
+
+输出在 `dist/`，只需 Python 与 `dpkg-deb`，构建时不需要 root 权限。
 
 ## 开源说明
 
